@@ -1,0 +1,61 @@
+name: DriverVault Windows x64
+on:
+  push:
+    branches: [drivervault]
+    paths:
+      - 'DriverVault-v0.2.0-Source.zip'
+      - '.github/workflows/drivervault.yml'
+permissions:
+  contents: read
+concurrency:
+  group: drivervault-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/drivervault'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check source archive
+        id: source
+        shell: pwsh
+        run: |
+          if (!(Test-Path 'DriverVault-v0.2.0-Source.zip')) {
+            Write-Host 'Upload DriverVault-v0.2.0-Source.zip to the root of the drivervault branch.'
+            'ready=false' >> $env:GITHUB_OUTPUT
+          } else {
+            Expand-Archive -LiteralPath 'DriverVault-v0.2.0-Source.zip' -DestinationPath build-source
+            if (!(Test-Path 'build-source/DriverVault-v0.2.0/DriverVault.csproj')) { throw 'Unexpected archive layout' }
+            'ready=true' >> $env:GITHUB_OUTPUT
+          }
+      - uses: actions/setup-dotnet@v4
+        if: steps.source.outputs.ready == 'true'
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compile and test archive engine and actual EXE
+        if: steps.source.outputs.ready == 'true'
+        shell: pwsh
+        working-directory: build-source/DriverVault-v0.2.0
+        run: |
+          ./Test-DriverVault.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+      - name: Verify single executable and calculate SHA256
+        if: steps.source.outputs.ready == 'true'
+        shell: pwsh
+        run: |
+          $out = 'build-source/DriverVault-v0.2.0/release-win-x64'
+          $exe = Join-Path $out 'DriverVault.exe'
+          if (!(Test-Path $exe -PathType Leaf)) { throw 'EXE missing' }
+          $files = @(Get-ChildItem $out -File -Recurse)
+          if ($files.Count -ne 1) { throw "Unexpected external files: $($files.Name)" }
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item $exe dist/DriverVault.exe
+          $hash = (Get-FileHash dist/DriverVault.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  DriverVault.exe" | Set-Content dist/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        if: steps.source.outputs.ready == 'true'
+        with:
+          name: DriverVault-win-x64
+          path: dist/
+          if-no-files-found: error
