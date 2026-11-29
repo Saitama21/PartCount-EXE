@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><AssemblyName>PartCount</AssemblyName>
+    <Version>0.1.0</Version><ApplicationIcon>Assets\PartCount.ico</ApplicationIcon>
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../PartCount.Core/PartCount.Core.csproj"/><Resource Include="Assets\*.png"/><Resource Include="Assets\PartCount.ico"/></ItemGroup>
+</Project>

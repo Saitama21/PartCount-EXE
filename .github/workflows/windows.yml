@@ -1,0 +1,70 @@
+name: Windows EXE
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Original PWA assets
+        shell: pwsh
+        run: ./scripts/Prepare-Assets.ps1
+      - name: Counter regression tests
+        run: dotnet run --project tests/PartCount.Tests -c Release
+      - name: Publish self-contained Windows x64
+        run: dotnet publish src/PartCount -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o dist
+      - name: Check portable executable
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist/PartCount.exe)) { throw 'Missing executable' }
+          $files = @(Get-ChildItem dist -File)
+          if ($files.Count -ne 1) { throw "Unexpected external files: $($files.Name)" }
+          Get-FileHash dist/PartCount.exe -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PartCount-EXE-win-x64
+          path: dist/PartCount.exe
+          if-no-files-found: error
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PartCount-EXE-win-x64
+      - name: Publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          COMMIT_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_TYPE: ${{ github.ref_type }}
+        shell: bash
+        run: |
+          if [ "$REF_TYPE" = tag ]; then
+            tag="$REF_NAME"
+          else
+            tag="v0.1.0-preview.$RUN_NUMBER"
+          fi
+          sha256sum PartCount.exe > SHA256SUMS.txt
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" PartCount.exe SHA256SUMS.txt --clobber
+          else
+            gh release create "$tag" PartCount.exe SHA256SUMS.txt --target "$COMMIT_SHA" --prerelease --title "PartCount EXE $tag" --notes "Windows x64 portable preview. Automated counter tests passed; manual UI verification required. Unsigned."
+          fi
