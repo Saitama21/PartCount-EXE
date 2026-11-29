@@ -1,10 +1,9 @@
-name: DriverVault Windows x64
+name: DriverVault v0.3.0 Windows x64
 on:
   push:
     branches: [drivervault]
     paths:
-      - 'DriverVault-v0.2.0-Source.zip'
-      - '.github/workflows/drivervault.yml'
+      - 'DriverVault-v0.3.0-Source.zip'
 permissions:
   contents: read
 concurrency:
@@ -21,12 +20,13 @@ jobs:
         id: source
         shell: pwsh
         run: |
-          if (!(Test-Path 'DriverVault-v0.2.0-Source.zip')) {
-            Write-Host 'Upload DriverVault-v0.2.0-Source.zip to the root of the drivervault branch.'
-            'ready=false' >> $env:GITHUB_OUTPUT
+          if (!(Test-Path 'DriverVault-v0.3.0-Source.zip')) {
+            throw 'Upload DriverVault-v0.3.0-Source.zip to the root of the drivervault branch.'
           } else {
-            Expand-Archive -LiteralPath 'DriverVault-v0.2.0-Source.zip' -DestinationPath build-source
-            if (!(Test-Path 'build-source/DriverVault-v0.2.0/DriverVault.csproj')) { throw 'Unexpected archive layout' }
+            $expected = '5b364b2a26d9e245f7cfc91a72ad9424c616a105f3b2a399548c4680b1062a36'
+            if ((Get-FileHash 'DriverVault-v0.3.0-Source.zip' -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Source archive SHA256 mismatch' }
+            Expand-Archive -LiteralPath 'DriverVault-v0.3.0-Source.zip' -DestinationPath build-source
+            if (!(Test-Path 'build-source/DriverVault-v0.3.0/DriverVault.csproj')) { throw 'Unexpected archive layout' }
             'ready=true' >> $env:GITHUB_OUTPUT
           }
       - uses: actions/setup-dotnet@v4
@@ -36,7 +36,7 @@ jobs:
       - name: Compile and test archive engine and actual EXE
         if: steps.source.outputs.ready == 'true'
         shell: pwsh
-        working-directory: build-source/DriverVault-v0.2.0
+        working-directory: build-source/DriverVault-v0.3.0
         run: |
           ./Test-DriverVault.ps1
           if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
@@ -44,7 +44,7 @@ jobs:
         if: steps.source.outputs.ready == 'true'
         shell: pwsh
         run: |
-          $out = 'build-source/DriverVault-v0.2.0/release-win-x64'
+          $out = 'build-source/DriverVault-v0.3.0/release-win-x64'
           $exe = Join-Path $out 'DriverVault.exe'
           if (!(Test-Path $exe -PathType Leaf)) { throw 'EXE missing' }
           $files = @(Get-ChildItem $out -File -Recurse)
@@ -56,6 +56,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.source.outputs.ready == 'true'
         with:
-          name: DriverVault-win-x64
+          name: DriverVault-v0.3.0-win-x64
           path: dist/
           if-no-files-found: error
