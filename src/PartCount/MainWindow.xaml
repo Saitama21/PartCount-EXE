@@ -1,5 +1,5 @@
 <Window x:Class="PartCount.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="PartCount EXE" Width="475" Height="820" MinWidth="320" MinHeight="420" WindowStartupLocation="CenterScreen" Background="#080C0E" Foreground="#D9E4DF" Icon="Assets/PartCount.ico" FontFamily="Segoe UI" KeyDown="Window_KeyDown">
+ Title="PartCount EXE" Width="475" Height="820" MinWidth="320" MinHeight="420" WindowStartupLocation="CenterScreen" Background="#080C0E" Foreground="#D9E4DF" Icon="pack://application:,,,/Assets/production-center-icon-192.png" FontFamily="Segoe UI" KeyDown="Window_KeyDown">
  <Window.Resources>
   <Style x:Key="Digits" TargetType="TextBlock"><Setter Property="FontFamily" Value="Consolas"/><Setter Property="FontWeight" Value="Bold"/><Setter Property="Foreground" Value="{StaticResource Green}"/><Setter Property="TextAlignment" Value="Center"/></Style>
   <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="Foreground" Value="#C2D5C9"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextAlignment" Value="Center"/></Style>
@@ -8,14 +8,14 @@
   <Grid.Background><RadialGradientBrush><GradientStop Color="#27302E" Offset="0"/><GradientStop Color="#111919" Offset=".55"/><GradientStop Color="#060808" Offset="1"/></RadialGradientBrush></Grid.Background>
   <Viewbox Stretch="Uniform">
    <Canvas Width="410" Height="729">
-    <Image Source="Assets/01_header.png" Width="410" Height="74" Stretch="Fill"/>
-    <Image Source="Assets/02_plan_panel_clean.png" Canvas.Top="82" Width="410" Height="104" Stretch="Fill"/>
+    <Image Source="pack://application:,,,/Assets/01_header.png" Width="410" Height="74" Stretch="Fill"/>
+    <Image Source="pack://application:,,,/Assets/02_plan_panel_clean.png" Canvas.Top="82" Width="410" Height="104" Stretch="Fill"/>
     <TextBox x:Name="PlanBox" Canvas.Left="82" Canvas.Top="122" Width="213" Height="47" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Green}" CaretBrush="#86FFA0" FontFamily="Consolas" FontSize="36" FontWeight="Bold" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" MaxLength="8" AutomationProperties.Name="План партии, штук" TextChanged="Plan_Changed" PreviewTextInput="Plan_Input"/>
     <Button Canvas.Left="345" Canvas.Top="118" Width="45" Height="26" Style="{StaticResource AssetButton}" Click="PlanUp_Click" AutomationProperties.Name="Увеличить план" ToolTip="Увеличить план"/>
     <Button Canvas.Left="345" Canvas.Top="144" Width="45" Height="26" Style="{StaticResource AssetButton}" Click="PlanDown_Click" AutomationProperties.Name="Уменьшить план" ToolTip="Уменьшить план"/>
-    <Image Source="Assets/ECFB59CC-E401-4688-BA14-0F2E2F385BBA.png" Canvas.Top="194" Width="410" Height="241" Stretch="Fill"/>
+    <Image Source="pack://application:,,,/Assets/ECFB59CC-E401-4688-BA14-0F2E2F385BBA.png" Canvas.Top="194" Width="410" Height="241" Stretch="Fill"/>
     <TextBlock Text="Готово" Canvas.Left="29" Canvas.Top="215" Width="176" FontSize="18" Style="{StaticResource Caption}"/>
-    <Image Source="Assets/04_led_field_clean.png" Canvas.Left="29" Canvas.Top="254" Width="176" Height="82" Stretch="Fill"/>
+    <Image Source="pack://application:,,,/Assets/04_led_field_clean.png" Canvas.Left="29" Canvas.Top="254" Width="176" Height="82" Stretch="Fill"/>
     <Viewbox Canvas.Left="36" Canvas.Top="264" Width="151" Height="57" Stretch="Uniform"><TextBlock x:Name="DoneText" Text="0" FontSize="44" Style="{StaticResource Digits}"/></Viewbox>
     <TextBlock Text="шт." Canvas.Left="180" Canvas.Top="313" FontSize="11"/>
     <Canvas x:Name="Ring" Canvas.Left="222" Canvas.Top="208" Width="160" Height="152"/>
@@ -27,18 +27,18 @@
     <Border Canvas.Left="208" Canvas.Top="367" Width="173" Height="51" BorderBrush="#596C61" BorderThickness="1" CornerRadius="7" Background="#33091611">
      <StackPanel><TextBlock Text="В запасе" FontSize="14" Style="{StaticResource Caption}"/><Viewbox Height="26" MaxWidth="160"><TextBlock x:Name="ExtraText" FontSize="27" Style="{StaticResource Digits}"/></Viewbox></StackPanel>
     </Border>
-    <Image Source="Assets/08_progress_bar.png" Canvas.Top="443" Width="410" Height="31" Stretch="Fill" Opacity=".23"/>
+    <Image Source="pack://application:,,,/Assets/08_progress_bar.png" Canvas.Top="443" Width="410" Height="31" Stretch="Fill" Opacity=".23"/>
     <Canvas x:Name="Bar" Canvas.Top="452" Canvas.Left="21" Width="368" Height="13"/>
     <Button x:Name="MinusButton" Canvas.Top="482" Width="200" Height="94" Style="{StaticResource AssetButton}" Click="Minus_Click" AutomationProperties.Name="Минус одна деталь">
-      <Image Stretch="Fill"><Image.Style><Style TargetType="Image"><Setter Property="Source" Value="Assets/09_minus_button_idle.png"/><Style.Triggers><DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource AncestorType=Button}}" Value="True"><Setter Property="Source" Value="Assets/09_minus_button_pressed.png"/></DataTrigger><DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Button}}" Value="False"><Setter Property="Source" Value="Assets/09_minus_button_disabled.png"/></DataTrigger></Style.Triggers></Style></Image.Style></Image>
+      <Image Stretch="Fill"><Image.Style><Style TargetType="Image"><Setter Property="Source" Value="pack://application:,,,/Assets/09_minus_button_idle.png"/><Style.Triggers><DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource AncestorType=Button}}" Value="True"><Setter Property="Source" Value="pack://application:,,,/Assets/09_minus_button_pressed.png"/></DataTrigger><DataTrigger Binding="{Binding IsEnabled, RelativeSource={RelativeSource AncestorType=Button}}" Value="False"><Setter Property="Source" Value="pack://application:,,,/Assets/09_minus_button_disabled.png"/></DataTrigger></Style.Triggers></Style></Image.Style></Image>
     </Button>
     <Button x:Name="PlusButton" Canvas.Left="210" Canvas.Top="482" Width="200" Height="94" Style="{StaticResource AssetButton}" Click="Plus_Click" AutomationProperties.Name="Плюс одна деталь">
-      <Image Stretch="Fill"><Image.Style><Style TargetType="Image"><Setter Property="Source" Value="Assets/10_plus_button_idle.png"/><Style.Triggers><DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource AncestorType=Button}}" Value="True"><Setter Property="Source" Value="Assets/10_plus_button_pressed.png"/></DataTrigger></Style.Triggers></Style></Image.Style></Image>
+      <Image Stretch="Fill"><Image.Style><Style TargetType="Image"><Setter Property="Source" Value="pack://application:,,,/Assets/10_plus_button_idle.png"/><Style.Triggers><DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource AncestorType=Button}}" Value="True"><Setter Property="Source" Value="pack://application:,,,/Assets/10_plus_button_pressed.png"/></DataTrigger></Style.Triggers></Style></Image.Style></Image>
     </Button>
-    <Button Canvas.Top="584" Width="410" Height="64" Style="{StaticResource AssetButton}" Click="Reset_Click" AutomationProperties.Name="Сброс счётчика"><Image Source="Assets/11_reset_button.png" Stretch="Fill"/></Button>
-    <Button Canvas.Left="26" Canvas.Top="659" Width="116" Height="68" Style="{StaticResource AssetButton}" Click="NewBatch_Click" AutomationProperties.Name="Новая партия"><Image Source="Assets/12_new_batch_tab.png" Stretch="Fill"/></Button>
-    <Button Canvas.Left="147" Canvas.Top="659" Width="116" Height="68" Style="{StaticResource AssetButton}" Click="History_Click" AutomationProperties.Name="История партий"><Image Source="Assets/13_history_tab.png" Stretch="Fill"/></Button>
-    <Button Canvas.Left="268" Canvas.Top="659" Width="116" Height="68" Style="{StaticResource AssetButton}" Click="Settings_Click" AutomationProperties.Name="Настройки"><Image Source="Assets/14_settings_tab.png" Stretch="Fill"/></Button>
+    <Button Canvas.Top="584" Width="410" Height="64" Style="{StaticResource AssetButton}" Click="Reset_Click" AutomationProperties.Name="Сброс счётчика"><Image Source="pack://application:,,,/Assets/11_reset_button.png" Stretch="Fill"/></Button>
+    <Button Canvas.Left="26" Canvas.Top="659" Width="116" Height="68" Style="{StaticResource AssetButton}" Click="NewBatch_Click" AutomationProperties.Name="Новая партия"><Image Source="pack://application:,,,/Assets/12_new_batch_tab.png" Stretch="Fill"/></Button>
+    <Button Canvas.Left="147" Canvas.Top="659" Width="116" Height="68" Style="{StaticResource AssetButton}" Click="History_Click" AutomationProperties.Name="История партий"><Image Source="pack://application:,,,/Assets/13_history_tab.png" Stretch="Fill"/></Button>
+    <Button Canvas.Left="268" Canvas.Top="659" Width="116" Height="68" Style="{StaticResource AssetButton}" Click="Settings_Click" AutomationProperties.Name="Настройки"><Image Source="pack://application:,,,/Assets/14_settings_tab.png" Stretch="Fill"/></Button>
    </Canvas>
   </Viewbox>
   <Border x:Name="StatusPanel" Visibility="Collapsed" Background="#E624382B" BorderBrush="#70937B" BorderThickness="1" CornerRadius="7" Padding="8" HorizontalAlignment="Center" VerticalAlignment="Top" IsHitTestVisible="False"><TextBlock x:Name="StatusText" TextWrapping="Wrap" MaxWidth="350"/></Border>

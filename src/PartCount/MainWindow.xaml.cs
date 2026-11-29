@@ -13,7 +13,7 @@ using WpfPath=System.Windows.Shapes.Path;
 namespace PartCount;
 public partial class MainWindow : Window
 {
-    private readonly Store store=new(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PartCount","state.json"));
+    private readonly Store store;
     private Counter state=new();
     private readonly List<WpfPath> ring=new();
     private readonly List<Polygon> bar=new();
@@ -21,8 +21,9 @@ public partial class MainWindow : Window
     private bool ready, syncing, storageBlocked;
     private static readonly Brush On=BrushOf("#55FF89"), Off=BrushOf("#34413B"), Edge=BrushOf("#6C7970"), BrightEdge=BrushOf("#C3FFCC");
     private static Brush BrushOf(string value) => (Brush)new BrushConverter().ConvertFromString(value)!;
-    public MainWindow()
+    public MainWindow(string? statePath = null)
     {
+        store=new Store(statePath ?? System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"PartCount","state.json"));
         InitializeComponent();
         timer.Tick+=(_,_)=>{timer.Stop();StatusPanel.Visibility=Visibility.Collapsed;};
         DataObject.AddPastingHandler(PlanBox,Plan_Paste);
@@ -31,6 +32,23 @@ public partial class MainWindow : Window
         BuildIndicators(); ready=true; Render();
         MaxHeight=SystemParameters.WorkArea.Height;
         Height=Math.Min(Height,SystemParameters.WorkArea.Height);
+    }
+    internal void RunSmokeTest()
+    {
+        if (Ring.Children.Count != 32 || Bar.Children.Count != 20 || state.Done != 0)
+            throw new InvalidOperationException("Initial UI state is incorrect.");
+        PlanBox.Text = "2";
+        for (int i=0; i<3; i++) PlusButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (DoneText.Text != "3" || PercentText.Text != "100%" || ExtraText.Text != "+1 шт.")
+            throw new InvalidOperationException("Counter UI regression.");
+        MinusButton.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        if (DoneText.Text != "2" || store.Load().Done != 2)
+            throw new InvalidOperationException("Decrement or persistence regression.");
+        UpdateLayout();
+        int w=(int)Math.Ceiling(ActualWidth), h=(int)Math.Ceiling(ActualHeight);
+        if (w<=0 || h<=0) throw new InvalidOperationException("Window has no layout.");
+        var bitmap=new System.Windows.Media.Imaging.RenderTargetBitmap(w,h,96,96,PixelFormats.Pbgra32);
+        bitmap.Render(this);
     }
     private static Point At(double radius,double deg)
     {
@@ -121,7 +139,7 @@ public partial class MainWindow : Window
     {
         var stack=new StackPanel();var box=new CheckBox{Content="Подтверждать сброс",IsChecked=state.ConfirmReset,Foreground=BrushOf("#D9E4DF"),Margin=new Thickness(0,0,0,12)};
         box.Checked+=(_,_)=>{state.ConfirmReset=true;Save();};box.Unchecked+=(_,_)=>{state.ConfirmReset=false;Save();};
-        stack.Children.Add(box);stack.Children.Add(new TextBlock{Text="PartCount EXE 0.1.0\nОфлайн • данные хранятся на этом компьютере\n%LOCALAPPDATA%\\PartCount\\state.json",TextWrapping=TextWrapping.Wrap});
+        stack.Children.Add(box);stack.Children.Add(new TextBlock{Text="PartCount EXE 0.1.1\nОфлайн • данные хранятся на этом компьютере\n%LOCALAPPDATA%\\PartCount\\state.json",TextWrapping=TextWrapping.Wrap});
         Dialog("Настройки",stack,430,240).ShowDialog();
     }
 }

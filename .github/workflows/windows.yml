@@ -19,7 +19,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - name: Original PWA assets
-        shell: pwsh
+        shell: powershell
         run: ./scripts/Prepare-Assets.ps1
       - name: Counter regression tests
         run: dotnet run --project tests/PartCount.Tests -c Release
@@ -32,6 +32,21 @@ jobs:
           $files = @(Get-ChildItem dist -File)
           if ($files.Count -ne 1) { throw "Unexpected external files: $($files.Name)" }
           Get-FileHash dist/PartCount.exe -Algorithm SHA256 | Format-List
+      - name: Smoke test actual published EXE
+        shell: pwsh
+        run: |
+          $log = Join-Path ([IO.Path]::GetTempPath()) 'PartCount-smoke.log'
+          Remove-Item $log -ErrorAction SilentlyContinue
+          $p = Start-Process -FilePath (Resolve-Path dist/PartCount.exe).Path -ArgumentList '--smoke-test' -PassThru
+          if (!$p.WaitForExit(90000)) {
+            Stop-Process -Id $p.Id -Force
+            if (Test-Path $log) { Get-Content $log }
+            throw 'PartCount startup timed out'
+          }
+          if (Test-Path $log) { Get-Content $log }
+          if ($p.ExitCode -ne 0 -or !(Test-Path $log) -or !(Select-String -Path $log -SimpleMatch 'SMOKE PASS' -Quiet)) {
+            throw "PartCount smoke test failed, exit $($p.ExitCode)"
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: PartCount-EXE-win-x64
@@ -60,11 +75,11 @@ jobs:
           if [ "$REF_TYPE" = tag ]; then
             tag="$REF_NAME"
           else
-            tag="v0.1.0-preview.$RUN_NUMBER"
+            tag="v0.1.1-preview.$RUN_NUMBER"
           fi
           sha256sum PartCount.exe > SHA256SUMS.txt
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" PartCount.exe SHA256SUMS.txt --clobber
           else
-            gh release create "$tag" PartCount.exe SHA256SUMS.txt --target "$COMMIT_SHA" --prerelease --title "PartCount EXE $tag" --notes "Windows x64 portable preview. Automated counter tests passed; manual UI verification required. Unsigned."
+            gh release create "$tag" PartCount.exe SHA256SUMS.txt --target "$COMMIT_SHA" --prerelease --title "PartCount EXE $tag" --notes "Windows x64 portable preview. Automated counter and actual EXE startup tests passed; manual Windows 10 UI verification required. Unsigned."
           fi
